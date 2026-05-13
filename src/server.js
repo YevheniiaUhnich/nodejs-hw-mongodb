@@ -1,7 +1,11 @@
-import express from "express";
+import express from 'express';
 import cors from 'cors';
 import pino from 'pino-http';
-import { Contact } from './db/models/contact.js';
+
+import {
+  getContactsController,
+  getContactByIdController,
+} from './controllers/contacts.js';
 
 export const setupServer = () => {
   const app = express();
@@ -9,13 +13,8 @@ export const setupServer = () => {
   app.use(cors());
   app.use(pino());
 
-  app.get('/contacts', async (req, res) => {
-  const contacts = await Contact.find();
-
-  res.status(200).json({
-    data: contacts,
-  });
-});
+  app.get('/contacts', getContactsController);
+  app.get('/contacts/:contactId', getContactByIdController);
 
   app.use((req, res) => {
     res.status(404).json({
