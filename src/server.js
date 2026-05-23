@@ -2,25 +2,34 @@ import express from 'express';
 import cors from 'cors';
 import pino from 'pino-http';
 
-import {
-  getContactsController,
-  getContactByIdController,
-} from './controllers/contacts.js';
+import contactsRouter from './routers/contacts.js';
+import { notFoundHandler } from './middlewares/notFoundHandler.js';
+import { errorHandler } from './middlewares/errorHandler.js';
 
 export const setupServer = () => {
   const app = express();
 
+  app.use(express.json({
+    type:['application/json', 'application/vnd.api+json'],
+    limit: '100kB',
+  })
+);
+
   app.use(cors());
-  app.use(pino());
 
-  app.get('/contacts', getContactsController);
-  app.get('/contacts/:contactId', getContactByIdController);
+  app.use(
+    pino({
+    transport: {
+      target: 'pino-pretty',
+    },
+  }),
+);
 
-  app.use((req, res) => {
-    res.status(404).json({
-      message: 'Route not found',
-    });
-  });
 
-  return app;
-};
+app.use(contactsRouter);
+app.use(notFoundHandler);
+app.use(errorHandler);
+
+
+return app;
+}
