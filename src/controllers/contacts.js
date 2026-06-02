@@ -1,10 +1,17 @@
 import createHttpError from 'http-errors';
 import { createContact, deleteContact, getAllContacts, getContactById, updateContact } from '../services/contacts.js';
-
+import { parsePaginationParams } from '../utils/parsePaginationParams.js';
+import { parseFilterParams } from '../utils/parseFilterParams.js';
 
 export const getContactsController = async (req, res, next) => {
+    const { page, perPage } = parsePaginationParams(req.query);
+     const filter = parseFilterParams(req.query);
   try{
-     const contacts = await getAllContacts();
+     const contacts = await getAllContacts({
+          page,
+          perPage,
+          filter,
+     });
 
        res.status(200).json({
     status: 200,
